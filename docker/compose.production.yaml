@@ -4,3 +4,52 @@
   # gateway:
 
   # mongo:
+
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    environment:
+      - PORT=3800
+      - MONGO_URI=${MONGO_URI}
+      - NODE_ENV=production
+    networks:
+      - private-network
+    restart: always
+
+  gateway:
+    build:
+      context: ../gateway
+      dockerfile: Dockerfile
+    ports:
+     - "${GATEWAY_PORT}:8080"
+    environment:
+      - PORT=8080
+      - BACKEND_URL=http://backend:3800
+      - NODE_ENV=production
+    depends_on:
+      - backend
+    networks:
+      - private-network
+    restart: always
+
+  mongo:
+    image: mongo:latest
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    volumes:
+      - mongo-prod-data:/data/db
+    networks:
+      - private-network
+    restart: always
+
+networks:
+  private-network:
+    driver: bridge
+
+volumes:
+  mongo-prod-data:

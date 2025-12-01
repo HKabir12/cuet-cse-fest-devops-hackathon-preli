@@ -48,3 +48,54 @@
 # Help:
 #   help - Display this help message
 
+# Variables
+COMPOSE_DEV = docker/compose.development.yaml
+COMPOSE_PROD = docker/compose.production.yaml
+MODE ?= dev
+
+ifeq ($(MODE),prod)
+    COMPOSE_FILE = $(COMPOSE_PROD)
+else
+    COMPOSE_FILE = $(COMPOSE_DEV)
+endif
+
+up:
+	docker compose -f $(COMPOSE_FILE) --env-file .env up -d --build
+
+down:
+	docker compose -f $(COMPOSE_FILE) --env-file .env down
+
+logs:
+	docker compose -f $(COMPOSE_FILE) logs -f
+
+restart:
+	docker compose -f $(COMPOSE_FILE) restart
+
+ps:
+	docker compose -f $(COMPOSE_FILE) ps
+
+dev-up:
+	make up MODE=dev
+
+dev-down:
+	make down MODE=dev
+
+dev-logs:
+	make logs MODE=dev
+
+prod-up:
+	make up MODE=prod
+
+prod-down:
+	make down MODE=prod
+
+db-reset:
+	@echo "Stopping Mongo..."
+	docker compose -f $(COMPOSE_DEV) stop mongo
+	@echo "Removing volume..."
+	docker volume rm docker_mongo-data || true
+	@echo "Restarting..."
+	make dev-up
+clean:
+	docker compose -f $(COMPOSE_DEV) down --rmi local -v
+	docker compose -f $(COMPOSE_PROD) down --rmi local -v

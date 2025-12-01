@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "src/gateway.js",
   "scripts": {
-    "start": "node src/gateway.js",
-    "dev": "nodemon src/gateway.js"
+    "start": "node init && node src/gateway.js",
+    "dev": "node init && nodemon src/gateway.js"
   },
   "dependencies": {
     "express": "^4.18.2",
